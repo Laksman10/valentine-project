@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encrypted Message for Kittu Girl</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #ff4d6d;
+            --secondary: #ffb3c1;
+            --dark: #120002;
+        }
+
+        body {
+            margin: 0;
+            background: var(--dark);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        #bg-canvas { position: fixed; top: 0; left: 0; z-index: -1; }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 0 30px rgba(255, 77, 109, 0.2);
+            z-index: 10;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .lock-icon { font-size: 60px; margin-bottom: 20px; animation: pulse 2s infinite; }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        input[type="date"] {
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid var(--secondary);
+            background: rgba(255, 255, 255, 0.9);
+            margin-bottom: 20px;
+            width: 80%;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .btn-unlock, .btn-final {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn-unlock:hover, .btn-final:hover { background: #ff758f; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4); }
+
+        .shake { animation: shake 0.4s ease-in-out; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        #secret-content {
+            display: none;
+            margin-top: 20px;
+            animation: fadeIn 1.2s ease;
+        }
+
+        .counter-box {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px var(--primary);
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .paragraph {
+            line-height: 1.6;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 1rem;
+            text-align: left;
+            border: 1px solid rgba(255, 179, 193, 0.3);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="card" id="main-card">
+        <div class="lock-icon" id="icon">🔒</div>
+        <h2 id="title">Private Access for Kittu Girl</h2>
+        <p id="instruction">Please enter the date we proposed to unlock your surprise:</p>
+        
+        <div id="login-area">
+            <input type="date" id="dateInput">
+            <br>
+            <button class="btn-unlock" onclick="checkDate()">Decrypt Message</button>
+        </div>
+
+        <div id="secret-content">
+            <div id="days-counter" class="counter-box">0000</div>
+            
+            <div style="font-size: 55px; margin-bottom: 10px;">😽💏💖</div>
+            <div class="paragraph">
+                <strong>Access Granted!😘</strong><br><br>
+                Happy Valentine's Day my precious kittu babes, I love you so much 💕. 
+                You know how much I love you, your yaps, and the tea you always share with me. I love how you always put efforts to strengthen our relationship
+                and all the efforts you do for me to cheer my life when I'm always down or in a bad mood. So to show my gratitude, I've gone with a small surprise for you this time. 
+                I hope you like it huhu 😍. I'll always be happy when you're around me because you bring me the inner kid feelings and I can see how you value our relationship. 
+                I know we've been through a lot of hard times together and as we always used to say, let's face and fight it together!!!
+                Thank you for being with me along this journey. I'll always appreciate your existence in my life and also be strong always babygirl ❤️
+
+                <br><br>
+                Once again, Thank you for all the memories, the laughs, the gifts, and for being you. Happy Valentine's Day My Love! ❤️
+            </div>
+
+            <button class="btn-final" onclick="finalExplosion()">Press this for surprise ❤️</button>
+        </div>
+    </div>
+
+    <script>
+        const CORRECT_DATE = "2024-03-19"; 
+        const EMOJIS = ['❤️', '💖', '😘', '✨', '🌸', '🥰', '🌹', '💌'];
+
+        function calculateDays(startDate) {
+            const start = new Date(startDate);
+            const today = new Date();
+            const diffTime = Math.abs(today - start);
+            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        }
+
+        function animateCounter(targetNumber) {
+            const counterElement = document.getElementById('days-counter');
+            let frame = 0;
+            const duration = 2000; 
+            const frameRate = 50; 
+            const totalFrames = duration / frameRate;
+
+            const interval = setInterval(() => {
+                frame++;
+                let randomNum = Math.floor(Math.random() * 9999);
+                counterElement.innerText = `Together for ${randomNum} Days?`;
+
+                if (frame >= totalFrames) {
+                    clearInterval(interval);
+                    counterElement.innerText = `Together for ${targetNumber} Days! ✨`;
+                    confetti({ particleCount: 100, spread: 100, origin: { y: 0.8 } });
+                }
+            }, frameRate);
+        }
+
+        function checkDate() {
+            const input = document.getElementById('dateInput').value;
+            const card = document.getElementById('main-card');
+            if (input === CORRECT_DATE) {
+                const totalDays = calculateDays(CORRECT_DATE);
+                document.getElementById('login-area').style.display = 'none';
+                document.getElementById('instruction').style.display = 'none';
+                document.getElementById('title').innerText = "Access Confirmed";
+                document.getElementById('icon').innerText = "🔓";
+                document.getElementById('secret-content').style.display = 'block';
+                animateCounter(totalDays);
+                confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+            } else {
+                card.classList.add('shake');
+                setTimeout(() => card.classList.remove('shake'), 400);
+                alert("Wrong date! Think carefully, love... ❤️");
+            }
+        }
+
+        function finalExplosion() {
+            var end = Date.now() + (5 * 1000);
+            var colors = ['#ff4d6d', '#ffffff', '#ffb3c1'];
+
+            (function frame() {
+              confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: colors });
+              confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: colors });
+              if (Date.now() < end) { requestAnimationFrame(frame); }
+            }());
+        }
+
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function init() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', init);
+        init();
+
+        class Particle {
+            constructor() { this.reset(); this.y = Math.random() * canvas.height; }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 50;
+                this.emoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+                this.size = Math.random() * 20 + 15;
+                this.speedY = Math.random() * 1.5 + 0.5;
+                this.opacity = Math.random() * 0.5 + 0.3;
+            }
+            update() { this.y -= this.speedY; if (this.y < -50) this.reset(); }
+            draw() { ctx.globalAlpha = this.opacity; ctx.font = `${this.size}px serif`; ctx.fillText(this.emoji, this.x, this.y); ctx.globalAlpha = 1.0; }
+        }
+        for(let i=0; i<35; i++) particles.push(new Particle());
+        function animate() { ctx.clearRect(0,0, canvas.width, canvas.height); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animate); }
+        animate();
+    </script>
+</body>
+</html>
